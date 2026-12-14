@@ -46,6 +46,7 @@ class Context:
     ascii_art: Path
     bundled: Path = DATA  # the bundled images and their pre-rendered block art
     columns: int = 80  # terminal width
+    loops: int = -1  # times kitty-protocol GIFs play; negative: forever
 
     @property
     def size(self) -> list[str]:
@@ -98,15 +99,21 @@ class KittyIcat(Renderer):
         if kitten is None:
             return None
         path = str(Path(kitten).parent)
+        flags: list[str] = []
         if not ctx.env.remote:
             # icat streams images through the pty by default, which takes seconds
-            # for a big GIF in tmux. Reading the file directly is ~30x faster, so
-            # a shim named `kitten` adds --transfer-mode=file for fastfetch.
+            # for a big GIF in tmux. Reading the file directly is ~30x faster.
+            flags.append("--transfer-mode=file")
+        if ctx.loops >= 0:
+            # A GIF that loops forever keeps Ghostty 1.4 redrawing at full refresh
+            # rate until the image is deleted, even after `clear`.
+            flags.append(f"--loop={ctx.loops}")
+        if flags:
+            # fastfetch calls `kitten icat` itself, so a shim named `kitten` adds the flags.
             shim = ctx.cache / "shim" / "kitten"
             k = shlex.quote(kitten)
             body = (
-                f'#!/bin/sh\nif [ "$1" = icat ]; then shift; exec {k} icat '
-                f'--transfer-mode=file "$@"; fi\nexec {k} "$@"\n'
+                f'#!/bin/sh\nif [ "$1" = icat ]; then shift; exec {k} icat {" ".join(flags)} "$@"; fi\nexec {k} "$@"\n'
             )
             try:
                 if read_text(shim) != body and write_text(shim, body):

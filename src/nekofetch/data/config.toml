@@ -22,6 +22,10 @@ folder = ""
 # the bundled cats: "fallback" = only while you have none of your own,
 # "always" = mixed in with yours, "never" = just yours
 defaults = "fallback"
+# how often a GIF plays over the kitty protocol (kitty, Ghostty), then it stays
+# on its last frame. -1 = forever, 0 = first frame only. A finite number saves
+# battery in Ghostty 1.4, which redraws constantly while a GIF loops forever.
+loops = -1
 
 [weather]
 enabled = true

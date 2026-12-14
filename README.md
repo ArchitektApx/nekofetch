@@ -51,6 +51,7 @@ Ghostty animates from version 1.4. In tmux, kitty and Ghostty keep their images 
 order = "random"         # or "sorted"
 protocol = "auto"        # kitty, kitty-direct, iterm, sixel, blocks, chafa, ascii, none
 defaults = "fallback"    # bundled cats: "fallback", "always" or "never"
+loops = -1               # GIF plays via kitty/Ghostty: -1 = forever, 0 = still image
 
 [weather]
 location = ""            # empty: wttr.in guesses. or "Vienna", "VIE", "~Eiffel Tower"

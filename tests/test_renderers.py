@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -40,6 +41,28 @@ def test_ssh_skips_the_file_transfer_shim(tmp_path, image, monkeypatch):
     c = ctx(tmp_path, TERM_PROGRAM="ghostty", SSH_CONNECTION="1 2 3 4")
     monkeypatch.setattr(Env, "kitten", lambda _self: "/opt/kitten")
     assert choose(c, image).env["PATH"].startswith("/opt")
+
+
+def test_loops_go_into_the_shim(tmp_path, image, monkeypatch):
+    c = replace(ctx(tmp_path, TERM_PROGRAM="ghostty"), loops=2)
+    monkeypatch.setattr(Env, "kitten", lambda _self: "/opt/kitten")
+    choose(c, image)
+    assert "--transfer-mode=file --loop=2 " in (tmp_path / "cache/shim/kitten").read_text()
+
+
+def test_loops_default_to_forever(tmp_path, image, monkeypatch):
+    monkeypatch.setattr(Env, "kitten", lambda _self: "/opt/kitten")
+    choose(ctx(tmp_path, TERM_PROGRAM="ghostty"), image)
+    assert "--loop" not in (tmp_path / "cache/shim/kitten").read_text()
+
+
+def test_ssh_uses_the_shim_only_for_loops(tmp_path, image, monkeypatch):
+    c = replace(ctx(tmp_path, TERM_PROGRAM="ghostty", SSH_CONNECTION="1 2 3 4"), loops=1)
+    monkeypatch.setattr(Env, "kitten", lambda _self: "/opt/kitten")
+    assert choose(c, image).env["PATH"].startswith(str(tmp_path / "cache/shim"))
+    shim = (tmp_path / "cache/shim/kitten").read_text()
+    assert "--loop=1" in shim
+    assert "--transfer-mode" not in shim
 
 
 def test_ghostty_without_kitten_takes_the_png(tmp_path, image, monkeypatch):

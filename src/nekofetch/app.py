@@ -77,6 +77,7 @@ class App:
             self.paths.user_or_default("neko.txt"),
             self.paths.data,
             terminal_columns(self.env),
+            self.config.image.loops,
         )
 
     def logo(self, image: images.Image | None = None, protocol: str | None = None) -> renderers.Logo:

@@ -50,3 +50,13 @@ def test_dunder_sections_are_just_unknown():
 def test_protocol_must_be_a_renderer():
     assert config.parse({"image": {"protocol": "sixel"}})[0].image.protocol == "sixel"
     assert config.parse({"image": {"protocol": "smoke-signals"}})[1]
+
+
+def test_loops_accepts_minus_one_and_up():
+    assert config.parse({})[0].image.loops == -1
+    assert config.parse({"image": {"loops": 0}})[0].image.loops == 0
+    assert config.parse({"image": {"loops": 3}})[0].image.loops == 3
+    for bad in (-2, True, "3"):
+        conf, warnings = config.parse({"image": {"loops": bad}})
+        assert conf.image.loops == -1
+        assert warnings

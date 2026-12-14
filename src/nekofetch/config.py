@@ -27,6 +27,7 @@ class ImageConfig:
     height: int = 16
     folder: str = ""
     defaults: str = choice("fallback", "always", "never")
+    loops: int = field(default=-1, metadata={"min": -1})  # GIFs over the kitty protocol; -1: forever
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,8 @@ def _valid(f: Field[Any], value: object) -> bool:
         choices = raw() if callable(raw) else raw
         # `True == 1` in Python, so compare types too
         return any(value == c and type(value) is type(c) for c in choices)
+    if "min" in f.metadata:
+        return isinstance(value, int) and not isinstance(value, bool) and value >= f.metadata["min"]
     if isinstance(f.default, bool):
         return isinstance(value, bool)
     if isinstance(f.default, int):
